@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -53,3 +55,9 @@ jobs:
         with:
           name: ibadat-apk
           path: ibadat.apk
+      - name: Publish to Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v1.0.${{ github.run_number }}" ibadat.apk \
+            --title "ইবাদত ${{ github.run_number }}" --notes "ibadat.apk ডাউনলোড করে বন্ধুদের পাঠান।" --latest
