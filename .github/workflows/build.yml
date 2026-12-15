@@ -43,7 +43,8 @@ jobs:
         run: |
           cp app/build/outputs/apk/release/app-release.apk ibadat.apk
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          "$BT/apksigner" verify --verbose ibadat.apk
+          "$BT/apksigner" verify --verbose --min-sdk-version 24 ibadat.apk | tee sig.txt
+          echo "::notice title=signature::$(head -6 sig.txt | tr '\n' ' ')"
           "$BT/zipalign" -c -p 4 ibadat.apk && echo "zipalign OK"
           "$BT/aapt2" dump badging ibadat.apk | head -5
       - uses: actions/upload-artifact@v4
