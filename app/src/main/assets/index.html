@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ইবাদত</title>
+<meta name="theme-color" content="#053a27">
+<link rel="icon" href="static/core/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="static/core/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="static/core/app.css">
+<script>try{const t=localStorage.getItem('rs.theme');if(t)document.documentElement.dataset.pal=JSON.parse(t)}catch{}</script>
+</head>
+<body data-api="">
+<div class="app">
+
+<!-- আজ -->
+<section data-page="today">
+ <div class="hd">
+  <div class="bar"><button class="ib" data-menu aria-label="মেনু">☰</button><select class="dsel" aria-label="জেলা"></select><span class="sub" id="hdate" style="margin:0;flex:1;text-align:right"></span></div>
+  <div class="lbl" id="clbl">—</div>
+  <div class="big" id="cd">--:--:--</div>
+  <div class="two"><div>সেহরি শেষ<b id="tS">—</b>ভোর</div><div>ইফতার<b id="tI">—</b>সন্ধ্যা</div></div>
+  <div class="sub" id="ramnote"></div>
+ </div>
+ <main>
+  <div class="note" id="warn" hidden></div>
+  <div class="card"><div class="row"><h3>আজকের নামাজের সময়</h3><span class="go sm" id="nextp">—</span></div>
+   <div class="pt" id="pt"></div>
+   <div class="row sun"><span>☀ সূর্যোদয় <b id="sr">—</b></span><span>☾ সূর্যাস্ত <b id="ss">—</b></span></div></div>
+  <a class="card" href="#mosque" style="text-decoration:none;color:inherit"><div class="row"><span><b>কাছের মসজিদ</b><br><span class="mut" id="nearm">লোকেশন দিলে আশেপাশের মসজিদ দেখাবে</span></span><span class="go sm">ম্যাপ</span></div></a>
+  <div class="card"><div class="row"><span>অ্যালার্ম: সেহরি, ইফতার, নামাজ</span><button class="sw" role="switch" id="master" aria-label="সব অ্যালার্ম"></button></div>
+   <button class="acc" id="perm" style="width:100%;margin-top:10px" hidden>নোটিফিকেশন চালু করুন</button></div>
+  <div class="fg" id="fg"></div>
+ </main>
+</section>
+
+<!-- ক্যালেন্ডার -->
+<section data-page="calendar">
+ <div class="hd"><div class="bar"><button class="ib" data-menu aria-label="মেনু">☰</button><h1>রমজানের সময়সূচি</h1><select class="dsel" aria-label="জেলা"></select></div>
+  <div class="sub" id="calsub"></div></div>
+ <main>
+  <div class="card"><div class="row"><span class="mut">চাঁদ দেখা অনুযায়ী ১ম রোজা</span><span class="row" style="gap:6px"><button id="s0m" aria-label="এক দিন আগে">−</button><b id="s0">—</b><button id="s0p" aria-label="এক দিন পরে">+</button></span></div></div>
+  <div class="card" style="padding:8px 6px"><table><thead><tr><th>রোজা</th><th>তারিখ</th><th>সেহরি</th><th>ইফতার</th></tr></thead><tbody id="ctb"></tbody></table></div>
+  <div class="note">সময় সূর্যের অবস্থান থেকে হিসাব করা (ফজর ১৮°, সেহরিতে ৩ মিনিট আগে, ইফতারে ৩ মিনিট পরে সতর্কতা)। স্থানীয় মসজিদের সাথে না মিললে অ্যালার্ম সেটিংস থেকে মিনিট ঠিক করুন।</div>
+ </main>
+</section>
+
+<!-- দোয়া -->
+<section data-page="dua">
+ <div class="hd"><div class="bar"><button class="ib" data-menu aria-label="মেনু">☰</button><h1>দোয়া ও আমল</h1></div>
+  <div class="tabs" role="tablist"><button role="tab" data-tab="r">রমজান</button><button role="tab" data-tab="n">নামাজ</button><button role="tab" data-tab="l">দোয়া সমূহ</button></div></div>
+ <main id="tabR"></main>
+ <main id="tabN" hidden>
+  <div class="card ls"><a href="#namaz"><span>নামাজের ওয়াক্ত ও রাকাত</span><b>›</b></a><a href="#namaz-special"><span>বিশেষ নামাজ (তারাবি, তাহাজ্জুদ, ঈদ)</span><b>›</b></a><a href="#namaz-niyat"><span>নামাজের নিয়ত সমূহ</span><b>›</b></a><a href="#learn"><span>নামাজ শিক্ষা (ধাপে ধাপে)</span><b>›</b></a><a href="#names"><span>আল্লাহর ৯৯ নাম</span><b>›</b></a><a href="#qibla"><span>কিবলা কম্পাস</span><b>›</b></a></div>
+ </main>
+ <main id="tabL" hidden>
+  <div class="res row"><span><b style="font-size:24px">মোট দোয়া: <span id="dcount">০</span></b><span style="font-size:13px;opacity:.85">যোগ, সম্পাদনা ও মুছে ফেলতে পারবেন</span></span><button class="go" style="background:#fff;color:#881337" id="dnew">+ নতুন</button></div>
+  <select class="in" id="dcat" aria-label="ক্যাটাগরি"></select>
+  <div id="dlist" style="display:grid;gap:12px"></div>
+ </main>
+</section>
+
+<!-- তাসবিহ -->
+<section data-page="tasbih">
+ <div class="hd"><div class="bar"><button class="ib" data-menu aria-label="মেনু">☰</button><h1>ডিজিটাল তাসবিহ</h1><span class="sub" id="ttot" style="margin:0"></span></div></div>
+ <main>
+  <div class="chips" id="tch"></div>
+  <div class="card tas"><button class="ring" id="tbtn" aria-label="গুনুন"><span><span id="tcnt">০</span><small id="ttg">/ ৩৩</small></span></button>
+   <div class="ar" id="tar" style="font-size:30px"></div><span class="mut">বৃত্তে ট্যাপ করুন · লক্ষ্য পূরণে কম্পন হবে</span></div>
+  <div class="g2"><button id="treset">↺ রিসেট</button><select class="in" id="tgoal" aria-label="লক্ষ্য"><option value="33">লক্ষ্য: ৩৩</option><option value="99">লক্ষ্য: ৯৯</option><option value="100">লক্ষ্য: ১০০</option><option value="1000">লক্ষ্য: ১০০০</option></select></div>
+ </main>
+</section>
+
+<!-- যাকাত -->
+<section data-page="zakat">
+ <div class="hd"><div class="bar"><button class="ib" data-menu aria-label="মেনু">☰</button><h1>যাকাত · ফিতরা · দান</h1></div></div>
+ <main>
+  <form class="card" id="zf" style="display:grid;gap:10px"><h3>আপনার সম্পদ (এক বছর পূর্ণ হওয়া)</h3>
+   <div class="g2"><label class="f">সোনা (ভরি)<input type="number" min="0" step="0.01" name="gq" inputmode="decimal"></label><label class="f">সোনার দাম / ভরি (৳)<input type="number" min="0" name="gp" inputmode="numeric"></label></div>
+   <div class="g2"><label class="f">রুপা (ভরি)<input type="number" min="0" step="0.01" name="sq" inputmode="decimal"></label><label class="f">রুপার দাম / ভরি (৳)<input type="number" min="0" name="sp" inputmode="numeric"></label></div>
+   <div class="g2"><label class="f">নগদ টাকা<input type="number" min="0" name="cash" inputmode="numeric"></label><label class="f">ব্যাংক / মোবাইল ব্যাংকিং<input type="number" min="0" name="bank" inputmode="numeric"></label></div>
+   <div class="g2"><label class="f">ব্যবসার মাল<input type="number" min="0" name="biz" inputmode="numeric"></label><label class="f">পাওনা টাকা<input type="number" min="0" name="recv" inputmode="numeric"></label></div>
+   <label class="f">ঋণ / দেনা (বাদ যাবে)<input type="number" min="0" name="debt" inputmode="numeric"></label>
+   <label class="f">নিসাব ধরুন<select class="in" name="nis"><option value="s">রুপা (৫২.৫ ভরি) — বেশি প্রচলিত</option><option value="g">সোনা (৭.৫ ভরি)</option></select></label>
+   <p class="mut" style="margin:0">সোনা-রুপার আজকের দাম বাজুসের ঘোষণা দেখে লিখুন।</p></form>
+  <div class="res"><span style="font-size:14px">মোট যাকাত (২.৫%)</span><b id="zr">৳ ০</b><span style="font-size:13px;opacity:.9" id="zn"></span></div>
+  <div class="card"><h3>ফিতরা</h3><div class="g2"><label class="f">পরিবারের সদস্য<input type="number" min="0" id="fp" value="1" inputmode="numeric"></label><label class="f">জনপ্রতি ফিতরা (৳)<input type="number" min="0" id="fa" placeholder="ইফার ঘোষিত হার" inputmode="numeric"></label></div>
+   <div class="row" style="margin-top:8px"><span>মোট ফিতরা</span><b id="fr" style="font-size:22px;color:var(--hi)">৳ ০</b></div></div>
+  <div class="card"><div class="row"><h3>দান ট্র্যাকার</h3><span class="mut" id="dsum"></span></div>
+   <form id="df" class="g2" style="grid-template-columns:1fr 1fr auto;align-items:end"><input type="text" id="dn" placeholder="কাকে / কোথায়" required maxlength="60"><input type="number" id="da" placeholder="টাকা" min="1" required inputmode="numeric"><button class="go" type="submit">যোগ</button></form>
+   <div class="chips" style="margin-top:8px"><button type="button" data-dt="যাকাত" aria-pressed="true">যাকাত</button><button type="button" data-dt="সদকা" aria-pressed="false">সদকা</button><button type="button" data-dt="ফিতরা" aria-pressed="false">ফিতরা</button></div>
+   <div class="pb"><i id="dpb" style="width:0"></i></div><span class="mut" id="dpt"></span>
+   <ul class="ms" id="dl" style="margin-top:6px"></ul></div>
+ </main>
+</section>
+
+<!-- কাছের মসজিদ -->
+<section data-page="mosque">
+ <div class="hd"><div class="bar"><button class="ib" data-menu aria-label="মেনু">☰</button><h1>কাছের মসজিদ</h1></div><div class="sub">আপনার বর্তমান লোকেশন থেকে, সবচেয়ে কাছেরটা আগে</div></div>
+ <main>
+  <button class="acc" id="locb" style="width:100%">📍 আমার লোকেশন থেকে খুঁজুন</button>
+  <div id="map" hidden></div>
+  <div class="card"><ul class="ms" id="ml"><li class="mut">বাটন চাপলে ২ কিমির মধ্যে মসজিদ দূরত্বসহ দেখাবে। তথ্য OpenStreetMap থেকে।</li></ul></div>
+ </main>
+</section>
+
+<!-- কিবলা -->
+<section data-page="qibla">
+ <div class="hd"><div class="bar"><button class="ib" data-menu aria-label="মেনু">☰</button><h1>কিবলা কম্পাস</h1></div><div class="sub" id="qsub"></div></div>
+ <main style="text-align:center">
+  <div class="cmp" id="cmp"><span style="left:50%;top:9%">উ</span><span style="left:91%;top:50%">পূ</span><span style="left:50%;top:91%">দ</span><span style="left:9%;top:50%">প</span><i class="ndl" id="ndl"></i></div>
+  <div style="font-size:32px;font-weight:700;color:var(--hi)" id="qdeg">—</div>
+  <button class="acc" id="qon">কম্পাস চালু করুন</button>
+  <div class="mut" id="qmsg">ফোন সমান করে ধরুন। সোনালি কাঁটা কাবার দিক দেখায়। ঘর থেকে দূরে, লোহা-চুম্বক থেকে দূরে রাখুন।</div>
+  <div class="card row"><span>মক্কা পর্যন্ত দূরত্ব</span><b id="qdist">—</b></div>
+ </main>
+</section>
+
+<!-- আল্লাহর ৯৯ নাম -->
+<section data-page="names">
+ <div class="hd"><div class="bar"><button class="ib" data-menu aria-label="মেনু">☰</button><h1>আল্লাহর ৯৯ নাম</h1></div></div>
+ <main><input type="text" id="nq" placeholder="নাম বা অর্থ খুঁজুন"><div class="card" id="nl"></div></main>
+</section>
+
+<!-- নামাজ -->
+<section data-page="namaz">
+ <div class="hd"><div class="bar"><button class="ib" data-menu aria-label="মেনু">☰</button><h1>নামাজের ওয়াক্ত ও রাকাত</h1></div></div>
+ <main><div class="card" id="rk"></div></main>
+</section>
+<section data-page="namaz-special">
+ <div class="hd"><div class="bar"><button class="ib" data-menu aria-label="মেনু">☰</button><h1>বিশেষ নামাজ</h1></div></div>
+ <main id="sp"></main>
+</section>
+<section data-page="namaz-niyat">
+ <div class="hd"><div class="bar"><button class="ib" data-menu aria-label="মেনু">☰</button><h1>নামাজের নিয়ত</h1></div></div>
+ <main><div class="note">নিয়ত হলো মনের সংকল্প। মুখে বলা জরুরি নয়, বাংলাতেও করা যায়। নিচে বাংলায় নিয়তের নমুনা।</div><div id="ny" style="display:grid;gap:12px"></div></main>
+</section>
+<section data-page="learn">
+ <div class="hd"><div class="bar"><button class="ib" data-menu aria-label="মেনু">☰</button><h1>নামাজ শিক্ষা</h1></div><div class="sub">দুই রাকাত নামাজ, ধাপে ধাপে (হানাফি নিয়ম)</div></div>
+ <main><div class="card" id="st"></div></main>
+</section>
+
+<!-- ট্র্যাকার -->
+<section data-page="tracker">
+ <div class="hd"><div class="bar"><button class="ib" data-menu aria-label="মেনু">☰</button><h1>রোজা ও কুরআন ট্র্যাকার</h1></div>
+  <div class="two"><div>রোজা<b id="kR">০</b></div><div>তারাবি<b id="kT">০</b></div></div></div>
+ <main>
+  <div class="card"><h3>৩০ দিনের হিসাব</h3><div class="days" id="kd"></div><p class="mut" style="margin:8px 0 0">গাঢ় = রোজা রেখেছেন · লাল = বাছাই করা দিন · সোনালি দাগ = আজ</p></div>
+  <div class="card" id="ked"></div>
+  <div class="card"><h3>কুরআন খতম প্ল্যানার</h3>
+   <div class="row"><label class="f" style="flex:1">লক্ষ্য (খতম)<select class="in" id="qg"><option value="1">১ খতম</option><option value="2">২ খতম</option><option value="3">৩ খতম</option></select></label><b id="qpc" style="font-size:24px;color:var(--hi)">০%</b></div>
+   <div class="pb"><i id="qpb" style="width:0"></i></div>
+   <div class="row"><span class="mut" id="qrem"></span><span class="go sm" id="qday"></span></div></div>
+ </main>
+</section>
+
+<!-- অ্যালার্ম সেটিংস -->
+<section data-page="alarm">
+ <div class="hd"><div class="bar"><button class="ib" data-menu aria-label="মেনু">☰</button><h1>অ্যালার্ম সেটিংস</h1></div></div>
+ <main>
+  <div class="card" id="al"></div>
+  <div class="card" style="display:grid;gap:10px"><h3>সময় ঠিক করা (মিনিট)</h3>
+   <div class="g2"><label class="f">সেহরির কত মিনিট আগে জাগাবে<input type="number" id="wk" min="10" max="120" inputmode="numeric"></label><label class="f">সেহরি সময় ± মিনিট<input type="number" id="sa" min="-15" max="15" inputmode="numeric"></label></div>
+   <div class="g2"><label class="f">ইফতার / মাগরিব ± মিনিট<input type="number" id="ia" min="-15" max="15" inputmode="numeric"></label><label class="f">অ্যালার্মের শব্দ<select class="in" id="snd"><option value="soft">নরম টোন</option><option value="beep">বিপ বিপ</option><option value="none">শুধু নোটিফিকেশন</option></select></label></div>
+   <button class="acc" id="test">অ্যালার্ম পরীক্ষা করুন</button></div>
+  <div class="note">ফোনে অ্যাপ পুরো বন্ধ থাকলে ওয়েব অ্যাপের অ্যালার্ম নিশ্চিতভাবে বাজে না। নিশ্চিত হতে নিচের বাটনে পুরো রমজানের সেহরি-ইফতার ফোনের ক্যালেন্ডারে যোগ করুন।</div>
+  <button id="ics">ক্যালেন্ডার ফাইল (.ics) নামান</button>
+ </main>
+</section>
+
+<!-- শেয়ার কার্ড -->
+<section data-page="share">
+ <div class="hd"><div class="bar"><button class="ib" data-menu aria-label="মেনু">☰</button><h1>শেয়ার কার্ড</h1></div><div class="sub">প্রতিদিন নতুন কার্ড: রোজার সংখ্যা, আপনার জেলার সময় আর একটি দোয়া</div></div>
+ <main><canvas id="cv" width="1080" height="1080" hidden></canvas><img id="cimg" class="post" alt="আজকের রোজার শেয়ার কার্ড">
+  <div class="g2"><button class="acc" id="shr">শেয়ার করুন</button><button id="sav">ছবি সেভ</button></div>
+  <p class="mut" style="margin:0">কাজ না করলে ছবিতে লম্বা চাপ দিয়ে সেভ করুন।</p></main>
+</section>
+
+<nav class="nv"><div class="nb">
+ <a href="#today" data-n="today"><i>◷</i>আজ</a><a href="#calendar" data-n="calendar"><i>▦</i>ক্যালেন্ডার</a><a href="#dua" data-n="dua"><i>✦</i>দোয়া</a><a href="#tasbih" data-n="tasbih"><i>◎</i>তাসবিহ</a><a href="#zakat" data-n="zakat"><i>৳</i>যাকাত</a>
+</div><div class="by" aria-label="MD JAHID HASAN"><span id="mq"></span></div></nav>
+</div>
+
+<div id="drw"><button class="dim" aria-label="মেনু বন্ধ"></button><aside>
+ <div class="dh"><b>ইবাদত</b><span>by MD JAHID HASAN</span><span id="dhd"></span></div>
+ <div class="dl" id="dl2"></div>
+ <div class="mut" style="padding:6px 16px 0">থিম</div>
+ <div class="thm"><button data-th="em" style="background:linear-gradient(90deg,#06402b,#e11d48,#f5c86a)">পান্না সবুজ</button><button data-th="gr" style="background:linear-gradient(90deg,#0a5c3e,#e8384f)">হালকা সবুজ-লাল</button><button data-th="bl" style="background:linear-gradient(90deg,#123a7a,#e09a00)">নীল-সোনালি</button></div>
+</aside></div>
+
+<div id="dlg"><form id="dform"><h3 id="dft" style="margin:0;color:var(--hi)">নতুন দোয়া</h3>
+ <label class="f">শিরোনাম<input type="text" name="t" required maxlength="80"></label>
+ <label class="f">ক্যাটাগরি<input type="text" name="c" list="cats" maxlength="40" placeholder="যেমন: আত্মিক ও ইবাদত"></label><datalist id="cats"></datalist>
+ <label class="f">আরবি<textarea name="a" dir="rtl"></textarea></label>
+ <label class="f">উচ্চারণ<input type="text" name="p" maxlength="300"></label>
+ <label class="f">অর্থ<textarea name="m"></textarea></label>
+ <div class="g2"><button type="button" id="dcancel">বাতিল</button><button class="acc" type="submit">সেভ করুন</button></div>
+ <button type="button" id="ddel" style="color:#e11d48" hidden>এই দোয়াটি মুছে ফেলুন</button>
+</form></div>
+
+<div id="alarm" role="alertdialog" aria-live="assertive"><div class="big" id="at" style="font-size:72px">00:00</div><h3 id="an">—</h3><p id="as" style="margin:0;opacity:.85"></p>
+ <div class="row"><button class="acc" id="ad">ঠিক আছে</button><button id="az" style="background:#ffffff22;color:#fff">৫ মিনিট পরে</button></div></div>
+
+<script src="static/core/data.js"></script>
+<script src="static/core/app.js"></script>
+</body>
+</html>
