@@ -41,8 +41,11 @@ jobs:
         run: gradle --no-daemon assembleRelease
       - name: Check APK
         run: |
-          cp app/build/outputs/apk/release/app-release.apk ibadat.apk
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          # সব ফোনের জন্য v1 + v2 + v3 তিন রকম সাইন (কিছু realme/OPPO ফোন v1 চায়)
+          "$BT/apksigner" sign --ks "$KEYSTORE_FILE" --ks-type PKCS12 --ks-pass env:KEYSTORE_PASSWORD --ks-key-alias ibadat \
+            --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
+            --out ibadat.apk app/build/outputs/apk/release/app-release.apk
           "$BT/apksigner" verify --verbose --min-sdk-version 24 ibadat.apk | tee sig.txt
           echo "::notice title=signature::$(head -6 sig.txt | tr '\n' ' ')"
           "$BT/zipalign" -c -p 4 ibadat.apk && echo "zipalign OK"
