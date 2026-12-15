@@ -15,16 +15,40 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Write signing key
+      - name: Signing key (from secrets, or a new one on first build)
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
-        run: echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/ibadat.p12"
-      - name: Build signed release APK
-        env:
-          KEYSTORE_FILE: ${{ runner.temp }}/ibadat.p12
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/key"
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/key/ibadat.p12"
+            PW="$KEYSTORE_PASSWORD"
+          else
+            PW=$(openssl rand -base64 18 | tr -d '/+=')
+            keytool -genkeypair -keystore "$RUNNER_TEMP/key/ibadat.p12" -storetype PKCS12 -storepass "$PW" -keypass "$PW" \
+              -alias ibadat -keyalg RSA -keysize 2048 -validity 12000 -dname "CN=MD JAHID HASAN, O=Ibadat, C=BD"
+            base64 -w0 "$RUNNER_TEMP/key/ibadat.p12" > "$RUNNER_TEMP/key/KEYSTORE_B64.txt"
+            printf '%s' "$PW" > "$RUNNER_TEMP/key/KEYSTORE_PASSWORD.txt"
+            echo "NEW_KEY=1" >> "$GITHUB_ENV"
+          fi
+          echo "::add-mask::$PW"
+          echo "KEYSTORE_PASSWORD=$PW" >> "$GITHUB_ENV"
+          echo "KEYSTORE_FILE=$RUNNER_TEMP/key/ibadat.p12" >> "$GITHUB_ENV"
+      - name: Build signed release APK
         run: gradle --no-daemon assembleRelease
-      - run: cp app/build/outputs/apk/release/app-release.apk ibadat.apk
+      - name: Check APK
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk ibadat.apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --verbose ibadat.apk
+          "$BT/zipalign" -c -p 4 ibadat.apk && echo "zipalign OK"
+          "$BT/aapt2" dump badging ibadat.apk | head -5
+      - uses: actions/upload-artifact@v4
+        if: env.NEW_KEY == '1'
+        with:
+          name: signing-key-KEEP-SAFE
+          path: ${{ runner.temp }}/key/
       - uses: actions/upload-artifact@v4
         with:
           name: ibadat-apk
