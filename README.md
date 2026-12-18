@@ -4,6 +4,8 @@ A Bangla Ramadan companion for Android and the web: sehri and iftar times, alarm
 
 Made by **MD JAHID HASAN**
 
+📱 **Live App (APK):** [Download from Google Drive](https://drive.google.com/drive/folders/1If7-pqA55vSFwIEcUyhkEi_62Egoxn4q?usp=drive_link)
+
 [বাংলায় পড়ুন ↓](#বাংলা)
 
 <p>
