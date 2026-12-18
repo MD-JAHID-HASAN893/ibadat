@@ -4,7 +4,7 @@ A Bangla Ramadan companion for Android and the web: sehri and iftar times, alarm
 
 Made by **MD JAHID HASAN**
 
-📱 **Live App (APK):** [Download from Google Drive](https://drive.google.com/drive/folders/1If7-pqA55vSFwIEcUyhkEi_62Egoxn4q?usp=drive_link)
+📱 **Live App (APK):** [Download from Google Drive](https://drive.google.com/drive/folders/1If7-pqA55vSFwIEcUyhkEi_62Egoxn4q?usp=sharing)
 
 [বাংলায় পড়ুন ↓](#বাংলা)
 
@@ -39,7 +39,7 @@ Times use the Karachi (University of Islamic Sciences) method: Fajr and Isha at 
 ## Download (Android)
 
 1. Download **ibadat.apk** from [Releases](../../releases/latest).
-   Or download from [Google Drive](https://drive.google.com/drive/folders/1If7-pqA55vSFwIEcUyhkEi_62Egoxn4q?usp=drive_link)
+   Or download from [Google Drive](https://drive.google.com/drive/folders/1If7-pqA55vSFwIEcUyhkEi_62Egoxn4q?usp=sharing)
 2. Tap the file. If the phone asks about unknown apps, turn on **Settings → Allow from this source** and go back.
 3. Tap **Install**. If Play Protect or a realme/OPPO security check appears, tap **Install anyway**.
 4. Open the app, allow **notifications** and **location**, then pick your district from the menu.
@@ -119,7 +119,7 @@ Open http://127.0.0.1:8000 for the app and http://127.0.0.1:8000/admin to add du
 ## ডাউনলোড ও ইনস্টল (Android)
 
 1. [Releases](../../releases/latest) থেকে **ibadat.apk** নামান।
-   অথবা [Google Drive](https://drive.google.com/drive/folders/1If7-pqA55vSFwIEcUyhkEi_62Egoxn4q?usp=drive_link) থেকে নামান।
+   অথবা [Google Drive](https://drive.google.com/drive/folders/1If7-pqA55vSFwIEcUyhkEi_62Egoxn4q?usp=sharing) থেকে নামান।
 2. ফাইলে ট্যাপ করুন। ফোন "unknown apps" এর অনুমতি চাইলে **Settings → Allow from this source** চালু করে ফিরে আসুন।
 3. **Install** চাপুন। Play Protect বা realme/OPPO-র সিকিউরিটি চেক এলে **Install anyway** চাপুন।
 4. প্রথমবার খুলে **নোটিফিকেশন** আর **লোকেশন**-এর অনুমতি দিন, তারপর মেনু থেকে নিজের জেলা বেছে নিন।
