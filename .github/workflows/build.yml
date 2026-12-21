@@ -17,25 +17,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Signing key (from secrets, or a new one on first build)
+      - name: Signing key (from secrets)
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
-          mkdir -p "$RUNNER_TEMP/key"
-          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/key/ibadat.p12"
-            PW="$KEYSTORE_PASSWORD"
-          else
-            PW=$(openssl rand -base64 18 | tr -d '/+=')
-            keytool -genkeypair -keystore "$RUNNER_TEMP/key/ibadat.p12" -storetype PKCS12 -storepass "$PW" -keypass "$PW" \
-              -alias ibadat -keyalg RSA -keysize 2048 -validity 12000 -dname "CN=MD JAHID HASAN, O=Ibadat, C=BD"
-            base64 -w0 "$RUNNER_TEMP/key/ibadat.p12" > "$RUNNER_TEMP/key/KEYSTORE_B64.txt"
-            printf '%s' "$PW" > "$RUNNER_TEMP/key/KEYSTORE_PASSWORD.txt"
-            echo "NEW_KEY=1" >> "$GITHUB_ENV"
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::KEYSTORE_B64 and KEYSTORE_PASSWORD secrets are required"
+            exit 1
           fi
-          echo "::add-mask::$PW"
-          echo "KEYSTORE_PASSWORD=$PW" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/key"
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/key/ibadat.p12"
+          echo "KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
           echo "KEYSTORE_FILE=$RUNNER_TEMP/key/ibadat.p12" >> "$GITHUB_ENV"
       - name: Build signed release APK
         run: gradle --no-daemon assembleRelease
@@ -46,22 +39,18 @@ jobs:
           "$BT/apksigner" sign --ks "$KEYSTORE_FILE" --ks-type PKCS12 --ks-pass env:KEYSTORE_PASSWORD --ks-key-alias ibadat \
             --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
             --out ibadat.apk app/build/outputs/apk/release/app-release.apk
-          "$BT/apksigner" verify --verbose --min-sdk-version 24 ibadat.apk | tee sig.txt
+          "$BT/apksigner" verify --verbose --print-certs --min-sdk-version 24 ibadat.apk | tee sig.txt
           echo "::notice title=signature::$(head -6 sig.txt | tr '\n' ' ')"
           "$BT/zipalign" -c -p 4 ibadat.apk && echo "zipalign OK"
           "$BT/aapt2" dump badging ibadat.apk | head -5
-      - uses: actions/upload-artifact@v4
-        if: env.NEW_KEY == '1'
-        with:
-          name: signing-key-KEEP-SAFE
-          path: ${{ runner.temp }}/key/
       - uses: actions/upload-artifact@v4
         with:
           name: ibadat-apk
           path: ibadat.apk
       - name: Publish to Releases
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v1.0.${{ github.run_number }}" ibadat.apk \
-            --title "ইবাদত ${{ github.run_number }}" --notes "ibadat.apk ডাউনলোড করে বন্ধুদের পাঠান।" --latest
+          gh release create "v1.0.$((14 + GITHUB_RUN_NUMBER))" ibadat.apk \
+            --title "ইবাদত $((14 + GITHUB_RUN_NUMBER))" --notes "ibadat.apk ডাউনলোড করে বন্ধুদের পাঠান।" --latest
