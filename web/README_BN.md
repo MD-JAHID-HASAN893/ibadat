@@ -14,6 +14,7 @@
 ibadat/
 ├── manage.py
 ├── requirements.txt          ← Django
+├── setup_pythonanywhere.py   ← এক কমান্ডে PythonAnywhere-এ লাইভ
 ├── ibadat/                  ← প্রজেক্ট সেটিংস, URL, WSGI
 └── core/                     ← মূল অ্যাপ
     ├── models.py             ← Dua মডেল (অ্যাডমিন থেকে দোয়া যোগ)
@@ -56,69 +57,35 @@ python manage.py runserver
 শেষে অ্যাপের লিংক হবে: `https://আপনার-ইউজারনেম.pythonanywhere.com`
 
 ### ধাপ ১: অ্যাকাউন্ট
-1. https://www.pythonanywhere.com এ গিয়ে **Pricing & signup → Create a Beginner account** (ফ্রি)।
+1. https://www.pythonanywhere.com/pricing/ এ গিয়ে **Create a Beginner account** চাপুন (ফ্রি)।
 2. ইউজারনেমটাই আপনার লিংকে থাকবে, তাই সুন্দর নাম দিন (যেমন `ibadatapp`)।
+3. ফ্রি অ্যাকাউন্টে একটাই সাইট রাখা যায়। আগে থেকে সাইট থাকলে ইবাদতের জন্য আরেকটা ফ্রি অ্যাকাউন্ট খুলুন।
 
-### ধাপ ২: ফাইল আপলোড
-1. উপরের **Files** ট্যাবে যান।
-2. **Upload a file** দিয়ে `ibadat.zip` আপলোড করুন।
-3. **Consoles** ট্যাব → **Bash** খুলুন, তারপর লিখুন:
+### ধাপ ২: API টোকেন
+**Account** → **API Token** → **Create a new API token** চাপুন। টোকেন কপি করার দরকার নেই, কাউকে দেবেনও না।
 
-```bash
-unzip ibadat.zip
-cd ibadat
-mkvirtualenv --python=/usr/bin/python3.12 ibadat
-pip install -r requirements.txt
-python manage.py migrate
-python manage.py collectstatic --noinput
-python manage.py createsuperuser
-```
+### ধাপ ৩: ফাইল আপলোড
+**Files** ট্যাবে **Upload a file** দিয়ে `ibadat-web.zip` আপলোড করুন। (`web` ফোল্ডারটা `ibadat` নামে জিপ করলেই এই ফাইল হয়।)
 
-একটা গোপন কী (secret key) বানাতে এটাও চালান, আউটপুটটা কপি করে রাখুন:
+### ধাপ ৪: এক কমান্ডে চালু
+টোকেন বানানোর **পরে** **Consoles** → **Bash** খুলে এটা চালান:
 
 ```bash
-python -c "import secrets; print(secrets.token_urlsafe(50))"
+unzip -o ibadat-web.zip && python3 ibadat/setup_pythonanywhere.py
 ```
 
-### ধাপ ৩: ওয়েব অ্যাপ তৈরি
-1. **Web** ট্যাব → **Add a new web app** → **Next**।
-2. **Manual configuration** বেছে নিন (Django নয়), তারপর **Python 3.12**।
-3. পেজের নিচে এগুলো পূরণ করুন (`USERNAME` এর জায়গায় আপনার ইউজারনেম):
-   - **Source code:** `/home/USERNAME/ibadat`
-   - **Working directory:** `/home/USERNAME/ibadat`
-   - **Virtualenv:** `/home/USERNAME/.virtualenvs/ibadat`
-4. **Static files** অংশে একটা লাইন যোগ করুন:
-   - URL: `/static/`
-   - Directory: `/home/USERNAME/ibadat/staticfiles`
-5. **Security** অংশে **Force HTTPS** চালু করুন।
+`setup_pythonanywhere.py` নিজেই Django ইনস্টল, ডাটাবেস, গোপন কী, static ফাইল, WSGI ফাইল আর HTTPS ঠিক করে সাইট চালু করে, শেষে লিংক দেখায়। টোকেন কাজ না করলে স্ক্রিপ্ট Web ট্যাবের ছোট দুটো ধাপ দেখিয়ে দেয়। অ্যাকাউন্টে অন্য সাইট থাকলে সেটায় হাত না দিয়ে থেমে যায়।
 
-### ধাপ ৪: WSGI ফাইল
-**Web** ট্যাবে **WSGI configuration file** লিংকে ক্লিক করুন। ভেতরের সব লেখা মুছে এটা বসান, তারপর **Save**:
+### ধাপ ৫: অ্যাডমিন (ঐচ্ছিক)
+`/admin` থেকে দোয়া যোগ করতে চাইলে Bash-এ:
 
-```python
-import os
-import sys
-
-path = "/home/USERNAME/ibadat"
-if path not in sys.path:
-    sys.path.insert(0, path)
-
-os.environ["DJANGO_SETTINGS_MODULE"] = "ibadat.settings"
-os.environ["DJANGO_DEBUG"] = "0"
-os.environ["DJANGO_SECRET_KEY"] = "এখানে-ধাপ-২-এর-গোপন-কী"
-os.environ["DJANGO_ALLOWED_HOSTS"] = "USERNAME.pythonanywhere.com"
-os.environ["DJANGO_CSRF_ORIGINS"] = "https://USERNAME.pythonanywhere.com"
-
-from django.core.wsgi import get_wsgi_application
-application = get_wsgi_application()
+```bash
+~/.virtualenvs/ibadat/bin/python ~/ibadat/manage.py createsuperuser
 ```
-
-### ধাপ ৫: চালু করুন
-**Web** ট্যাবের উপরে সবুজ **Reload** বাটন চাপুন। তারপর `https://USERNAME.pythonanywhere.com` খুলুন।
 
 ### মনে রাখবেন
-- ফ্রি অ্যাকাউন্টে প্রতি ৩ মাসে একবার PythonAnywhere-এ লগইন করে **Web** ট্যাবে **"Run until 3 months from today"** চাপতে হয়, নইলে সাইট বন্ধ হয়ে যায়। তারা আগে ইমেইলে মনে করিয়ে দেয়।
-- কোড বদলালে নতুন ফাইল আপলোড করে Bash-এ `python manage.py collectstatic --noinput` চালান, তারপর **Reload** দিন।
+- ফ্রি অ্যাকাউন্টে প্রতি মাসে একবার PythonAnywhere-এ লগইন করে **Web** ট্যাব থেকে সাইটের মেয়াদ বাড়াতে হয়, নইলে সাইট বন্ধ হয়ে যায়।
+- কোড বদলালে নতুন `ibadat-web.zip` আপলোড করে ধাপ ৪-এর কমান্ডটা আবার চালান। ডাটাবেস আগেরটাই থাকে।
 - অ্যাপ আপডেট করলে `core/views.py`-এর `APP_VERSION` এক ধাপ বাড়ান, যাতে ফোনের পুরনো ক্যাশ বদলে যায়।
 
 ---

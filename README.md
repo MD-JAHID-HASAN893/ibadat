@@ -6,7 +6,7 @@ Made by **MD JAHID HASAN**
 
 📱 **Live App (APK):** [Download from Google Drive](https://drive.google.com/drive/folders/1If7-pqA55vSFwIEcUyhkEi_62Egoxn4q?usp=sharing)
 
-🌐 **Live Web:** Coming soon (Django version is in the [`web`](web) folder)
+🌐 **Live Web:** [jahidhasan2.pythonanywhere.com](https://jahidhasan2.pythonanywhere.com) (Django code is in the [`web`](web) folder)
 
 [বাংলায় পড়ুন ↓](#বাংলা)
 
